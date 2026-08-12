@@ -1,0 +1,103 @@
+camera:
+  # Objektivtyp. true = telezentrisch: der Abbildungsmassstab ist unabhaengig von der
+  # Tiefe, ein Tropfen vorn und hinten im Rohr erscheint gleich gross. false = normales
+  # Objektiv: perspektivisch, Massstab haengt vom Abstand ab und die unbekannte Tiefe
+  # wird zur Fehlerquelle. Bestimmt, welches Optikmodell gerechnet wird.
+  # Test: Objekt entlang der optischen Achse verschieben - bleibt die Groesse konstant?
+  telecentric: true
+
+  # Kantenlaenge eines Sensorpixels, projiziert in die Objektebene [um/px].
+  # Grundmassstab fuer jede Laenge im Projekt: Laenge_real = Laenge_px * pixel_size_um.
+  # std ist die Kalibrierunsicherheit; sie geht linear in jede Groesse, quadratisch in
+  # jede Flaeche und kubisch in jedes Volumen ein und dominiert damit das Fehlerbudget.
+  # Quelle: Kalibriermessung (Target bekannter Geometrie).
+  pixel_size_um: {value: null, std: null}
+
+  # Aufnahmerate [1/s]. Zeitbasis fuer alle kinematischen Groessen: dt = 1/frame_rate_hz.
+  # Geht direkt in Geschwindigkeit ein. Quelle: Metadaten der Kameraaufnahme.
+  frame_rate_hz: null
+
+  # Belichtungszeit eines Einzelbildes [us]. Waehrend der Belichtung legt ein Tropfen die
+  # Strecke v*t zurueck und erscheint in Bewegungsrichtung verschmiert, was die gemessene
+  # Groesse systematisch vergroessert. Ist v*t nicht klein gegen den Tropfendurchmesser,
+  # muss korrigiert oder die Belichtung verkuerzt werden.
+  exposure_time_us: null
+
+  # Blendenzahl N = Brennweite / Oeffnungsdurchmesser [-]. Steuert die Schaerfentiefe
+  # (DOF ~ 2*c*N*(1+M)/M^2) und damit die Tiefe des Messvolumens - beim Schattenbild
+  # uebernimmt die Schaerfentiefe die Rolle des Lichtschnitts bei PIV. Geht deshalb
+  # direkt in die Konzentrationsbestimmung ein. Grosse Zahl = wenig Licht, viel Tiefe.
+  f_number: null
+
+illumination:
+  # Beleuchtungsart. backlight = Durchlicht: Tropfen erscheinen als dunkle Silhouetten
+  # auf hellem Grund, die Kante ist rein geometrisch. Bestimmt die Detektionsstrategie.
+  mode: backlight
+
+  # Zentrale Wellenlaenge der Beleuchtung [nm]. Brechungsindizes sind wellenlaengen-
+  # abhaengig (Dispersion), und die Wellenlaenge setzt ueber die Beugung die physikalische
+  # Untergrenze der Aufloesung. Fuer belastbare Optikangaben zu dokumentieren.
+  wavelength_nm: null
+
+tube:
+  # Aussendurchmesser des Roehrchens [mm], mit Messschieber am konkreten Exemplar
+  # bestimmt - nicht dem Katalogwert vertrauen. Erste brechende Grenzflaeche.
+  outer_diameter_mm: {value: null, std: null}
+
+  # Innendurchmesser [mm]. Zweite brechende Grenzflaeche und zugleich die geometrische
+  # Begrenzung des Messvolumens. Die Differenz zum Aussendurchmesser ergibt die
+  # Wandstaerke, die die Staerke der Verzerrung massgeblich bestimmt.
+  inner_diameter_mm: {value: null, std: null}
+
+  # Brechungsindex des Rohrmaterials [-]. 1.491 gilt fuer PMMA bei 589 nm; bei blauer
+  # Beleuchtung eher 1.497. Sollte zu wavelength_nm passen.
+  n_wall: 1.491
+
+  # Brechungsindex des Mediums im Rohr [-]. Wasser 1.333, Luft 1.0, Oel ~1.47.
+  # Wichtigster Einzelparameter der Optik: ein fluessigkeitsgefuelltes Rohr wirkt wie
+  # eine Lupe mit etwa dem Faktor n_fluid (bei Wasser rund 33 % Vergroesserung).
+  n_fluid: null
+
+  # Brechungsindex des Umgebungsmediums [-]. Luft = 1.0.
+  n_ambient: 1.0
+
+geometry:
+  # Bildspalte, in der die Rohrachse liegt [px]. Nullpunkt der radialen Koordinate;
+  # ein Versatz verschiebt alle radialen Positionen und verfaelscht Profile.
+  # Aus der Silhouette der Rohrwand bestimmbar.
+  axis_x_px: null
+
+  # Neigung der Rohrachse gegen die Bildachse [Grad]. Ungleich null muessen Bild- und
+  # Rohrkoordinatensystem gegeneinander gedreht werden, sonst mischen sich axiale und
+  # radiale Komponente von Position und Geschwindigkeit.
+  axis_angle_deg: 0.0
+
+  # Lage der Fokusebene entlang der optischen Achse, relativ zur Rohrachse [mm].
+  # 0 = auf die Rohrmitte fokussiert. Legt fest, welche Tiefenschicht scharf abgebildet
+  # wird, und damit die Lage des effektiven Messvolumens im Rohr.
+  focus_offset_mm: 0.0
+
+  # Bis zu welchem Anteil des Innenradius ausgewertet wird [-]. Zur Rohrwand hin waechst
+  # die brechungsbedingte Abweichung vom konstanten Massstab stark an; innerhalb von
+  # etwa 0.6 R_innen bleibt sie im Prozentbereich. Begrenzt den Auswertebereich und
+  # verkleinert entsprechend das effektive Messvolumen.
+  evaluation_radius_fraction: 0.6
+
+detection:
+  # Kleinster akzeptierter Tropfendurchmesser [px]. Darunter ist die Subpixel-
+  # Kantenbestimmung unzuverlaessig und Rauschen wird als Tropfen fehlinterpretiert.
+  # Setzt die untere Grenze der Groessenverteilung und muss bei der Konzentration
+  # beruecksichtigt werden, da kleinere Tropfen systematisch fehlen.
+  min_diameter_px: 3.0
+
+  # Schwelle des Schaerfemasses [-]. Tropfen mit geringerem Kantengradienten gelten als
+  # ausserhalb der Schaerfentiefe und werden verworfen. Definiert zusammen mit der Optik
+  # die Tiefe des Messvolumens und ist deshalb an einem Tiefenscan zu kalibrieren.
+  focus_threshold: null
+
+paths:
+  # Wurzelverzeichnis der TIFF-Stacks. Nicht versioniert.
+  data_dir: data
+
+  # Zielverzeichnis fuer Tabellen, Abbildungen und Ergebnisvideos. Nicht versioniert.
+  output_dir: output
