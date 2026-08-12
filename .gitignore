@@ -216,3 +216,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Messdaten
+data/
+*.tif
+*.tiff
+*.cine
+*.cih
+!tests/fixtures/*.tif
+
+# Ergebnisse
+output/
+*.mp4
